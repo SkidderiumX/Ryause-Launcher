@@ -1,0 +1,20 @@
+[package]
+name = "ryause-launcher"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Launcher for the Ryause Minecraft 1.8.9 Forge client (Release/Beta channels, OptiFine, custom mods, Microsoft accounts)"
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+rfd = "0.15"
+
+[profile.release]
+opt-level = 2

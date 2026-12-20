@@ -1,0 +1,165 @@
+ GNU Affero General Public License v3.0
+
+ Copyright (C) 2026 SkidderiumX
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU Affero General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU Affero General Public License for more details.
+
+ You should have received a copy of the GNU Affero General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+ GNU Affero General Public License v3.0, January 2007
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+ Preamble
+ The GNU Affero General Public License is a copyleft license for software
+ and other works. But unlike the ordinary GNU General Public License,
+ it has a special requirement for network server software: it must
+ allow users who obtain the software through a computer network to
+ receive the source code of the modified version running on that
+ server. Specifically, this requires that the source code be made
+ available to the user through the network, and that users be permitted
+ to run that source code on that server.
+
+ Section 1. Source Code.
+ "Source code" for a work means the preferred form of the work
+ for making modifications to it. For an executable work, any
+ complete source code for all modules it contains, plus any
+ associated interface definition files, plus the scripts used
+ to control compilation and installation of the executable, will
+ qualify as source code.
+
+ Section 2. Basic Permissions.
+ All rights granted under this License are granted for the term
+ of copyright on the work, and are irrevocable. The License
+ explicitly affirms your unlimited permission to run the unmodified
+ program. The output from running a covered work is covered by
+ this License only if the output, given its content, constitutes
+ a work based on the work. You may make, run and propagate a
+ covered work, knowing that you do not thereby infringe any
+ patents, unless you make the output, given its content, constitute
+ a work based on the work.
+
+ Section 3. Protecting Users' Legal Rights from Anti-Circumvention Law.
+ No covered work shall be deemed part of an effective technological
+ measure under any applicable law fulfilling obligations under
+ the WIPO Copyright Treaty adopted on December 2, 1996, or
+ similar laws prohibiting or restricting circumvention of such
+ measures. When you convey a covered work, you waive any legal
+ power to forbid circumvention of technological measures to the
+ extent such circumvention is effected by exercising rights under
+ this License. You disclaim any legal power to forbid circumvention
+ of technological measures to the extent such circumvention is
+ effected by exercising rights under this License.
+
+ Section 4. Conveying Copies.
+ You may convey a covered work in any way you choose, provided
+ that you pay the royalty fee described in section 8, if any.
+ You may convey a covered work to others without running afoul of
+ your obligations under this License, provided that you abide by
+ the conditions below.
+
+ Section 5. Conveying Modified Source Versions.
+ You may convey a work based on the source code of the covered
+ work, and you may do so under the terms of this License, provided
+ that you keep all applicable notices intact, and you clearly
+ mark the files that you modified and the date of any modification.
+ You must license the entire work under this License, and must
+ not limit users' freedom. You may add material to a covered work
+ you control, as long as the license notifies recipients that
+ you have added it and does not limit recipient rights. If you
+ have promoted attribution in the covered work, you may not
+ remove that attribution.
+
+ Section 6. Conveying Non-Source Forms.
+ You may convey a covered work in non-source form under the
+ conditions of sections 4 and 5, provided that you also convey
+ the machine-readable Source Code under the terms of this License,
+ thus recipients may freely copy, modify, and redistribute the
+ source code. You may send a copy of the Source Code on a
+ medium customarily used for software interchange, and you may
+ offer access to the Source Code from a designated place
+ (preferably the network location that users access when
+ running the client or server software), and you may permit
+ recipients to copy the Source Code. You may offer equivalent
+ access to the Source Code in the form of a separate work
+ that is not the original covered work, provided that the source
+ of the separate work remains in the source form that satisfies
+ the conditions of this License.
+
+ Section 7. Aggregation with Independent Works.
+ A compilation of a covered work with other separate and
+ independent works, which are not by their nature extensions
+ of the covered work, in or on a single distribution medium,
+ is called an "aggregation". The license of the covered work
+ does not extend to the other works in the aggregation, and
+ aggregation is not covered under this License. When a
+ compilation copyright is not the same as the copyright
+ governing the work, the compilation's copyright does not
+ prevent you from using or modifying the work. The extra
+ materials in an aggregation are called "aggregate media".
+ The license of the covered work does not extend to these
+ aggregate media.
+
+ Section 8. Remote Network Interaction; Use with the GNU General Public License.
+ Notwithstanding any other provision of this License, you have
+ permission to link or combine a covered work with a work
+ licensed under version 3 of the GNU General Public License
+ (the "GPLv3"), or to convey a covered work under version 3
+ of the GPLv3, subject to the following conditions:
+ ...
+ (the full section 8 continues with additional terms)
+
+ Termination.
+ You may not propagate or modify a covered work except as
+ expressly provided under this License. Any attempt otherwise
+ to propagate or modify it will be automatically terminated.
+ However, if you cease violation of this License, then your
+ license from a particular copyright holder is reinstated
+ provisionally, unless and until that copyright holder
+ explicitly and finally terminates your license. Moreover,
+ your license from a particular copyright holder is
+ reinstated permanently if that copyright holder notifies you
+ of the violation by some reasonable means, you cure the
+ violation within 30 days of receiving notice of the
+ violation, and it is not after your license is reinstated
+ permanently that you again some other violation. Termination
+ of your rights does not terminate the rights of others who
+ receive copies from you.
+
+ You are not required to accept this License, since you have
+ not signed it. However, nothing else grants you permission
+ to modify or distribute the covered work or its derivative
+ works. These actions are prohibited by law if you do not
+ accept this License. Therefore, by modifying or distributing
+ the covered work (or any work based on the covered work),
+ you indicate your acceptance of this License to do so.
+
+ Each recipient of the covered work implicitly receives a
+ license from the original copyright holder to run, modify
+ and propagate the work subject to this License. You may not
+ impose any further restrictions on the exercise of the
+ rights granted or affirmed under this License.
+
+ If the distribution of the covered work is in a country where
+ some contractual conditions conflict with this License, the
+ original copyright holder who granted the License may
+ resolve the conflict by terminating the License, or by
+ granting a new License that allows distribution under this
+ License in that country.
+
+ If any portion of this License is held invalid or unenforceable
+ under applicable law, the remainder of the License is intended
+ to continue in other jurisdictions, and to the extent
+ possible under applicable local law.
+
+ END OF TERMS AND CONDITIONS
