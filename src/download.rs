@@ -29,9 +29,10 @@ pub fn get_json(url: &str) -> Result<serde_json::Value> {
     serde_json::from_str(&text).map_err(|e| format!("parse {url}: {e}"))
 }
 
-/// Download `url` to `path` (creating parent dirs). When `expected_sha256` is
-/// non-empty the file is verified afterwards. Returns the file size.
-pub fn download_file(url: &str, path: &Path, expected_sha256: &str) -> Result<u64> {
+/// Download `url` to `path` (creating parent dirs). When `expected_hash` is
+/// non-empty the file is verified afterwards: 64 hex chars = SHA-256 (payload
+/// manifests), 40 hex chars = SHA-1 (Mojang version json). Returns the size.
+pub fn download_file(url: &str, path: &Path, expected_hash: &str) -> Result<u64> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
     }
@@ -54,18 +55,37 @@ pub fn download_file(url: &str, path: &Path, expected_sha256: &str) -> Result<u6
         total += n as u64;
     }
     drop(file);
-    if !expected_sha256.is_empty() {
-        let actual = sha256_file(&tmp)?;
-        if !actual.eq_ignore_ascii_case(expected_sha256) {
+    if !expected_hash.is_empty() {
+        let (actual, kind) = match expected_hash.len() {
+            64 => (sha256_file(&tmp)?, "SHA-256"),
+            40 => (sha1_file(&tmp)?, "SHA-1"),
+            _ => (String::new(), "unknown-length hash"),
+        };
+        if !kind.starts_with("unknown") && !actual.eq_ignore_ascii_case(expected_hash) {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!(
-                "SHA-256 mismatch for {} (got {actual}, expected {expected_sha256})",
+                "{kind} mismatch for {} (got {actual}, expected {expected_hash})",
                 path.display()
             ));
         }
     }
     std::fs::rename(&tmp, path).map_err(|e| format!("rename {}: {e}", path.display()))?;
     Ok(total)
+}
+
+pub fn sha1_file(path: &Path) -> Result<String> {
+    use sha1::Digest as _;
+    let mut file = std::fs::File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
+    let mut hasher = sha1::Sha1::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file.read(&mut buf).map_err(|e| format!("read {}: {e}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hex(&hasher.finalize()))
 }
 
 pub fn sha256_file(path: &Path) -> Result<String> {
@@ -84,6 +104,25 @@ pub fn sha256_file(path: &Path) -> Result<String> {
 
 pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hashes_match_known_vectors() {
+        let dir = std::env::temp_dir().join("ryause-launcher-hash-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("abc.bin");
+        std::fs::write(&file, b"abc").unwrap();
+        assert_eq!(sha1_file(&file).unwrap(), "a9993e364706816aba3e25717850c26c9cd0d89d");
+        assert_eq!(
+            sha256_file(&file).unwrap(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        let _ = std::fs::remove_file(&file);
+    }
 }
 
 fn truncate(s: &str, max: usize) -> String {
