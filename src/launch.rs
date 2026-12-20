@@ -161,6 +161,7 @@ pub fn build_launch(
         ("${game_directory}", game_dir.to_string_lossy().to_string()),
         ("${assets_root}", assets_dir.to_string_lossy().to_string()),
         ("${game_assets}", assets_dir.join("virtual").join("1.8.9").to_string_lossy().to_string()),
+        ("${assets_index_name}", version.asset_index_id.clone()),
         ("${user_type}", user_type.to_string()),
         ("${user_properties}", "{}".to_string()),
     ];

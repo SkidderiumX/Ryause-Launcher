@@ -1,20 +1,20 @@
 //! Vanilla 1.8.9 + Forge 11.15.1.2318 resolving and downloading.
 //!
-//! Forge is installed by running its official installer headlessly
-//! (`--installClient`), which produces a version json we then launch from —
-//! the same layout the vanilla launcher uses.
+//! The 1.8.9 Forge installer has no headless client-install mode (only a GUI
+//! that targets the Mojang launcher), so Forge is installed the way the
+//! installer itself does it: extract `install_profile.json`'s versionInfo and
+//! the embedded universal jar from the installer into
+//! `versions/<FORGE_ID>/`, then launch that version like any other.
 
-use crate::config::{FORGE_VERSION, MC_VERSION};
+use crate::config::MC_VERSION;
 use crate::download::{download_file, get_json, Result};
 use serde_json::Value;
-use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 
 pub const VERSION_MANIFEST: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
-pub const FORGE_INSTALLER_URL: &str = "https://files.minecraftforge.net/maven/net/minecraftforge/forge/1.8.9-11.15.1.2318-11.15.1.2318/forge-1.8.9-11.15.1.2318-11.15.1.2318-installer.jar";
-pub const FORGE_ID: &str = "1.8.9-forge1.8.9-11.15.1.2318";
+pub const FORGE_INSTALLER_URL: &str = "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.9-11.15.1.2318-1.8.9/forge-1.8.9-11.15.1.2318-1.8.9-installer.jar";
+pub const FORGE_ID: &str = "1.8.9-forge1.8.9-11.15.1.2318-1.8.9";
 
 #[derive(Clone, Debug, Default)]
 pub struct Library {
@@ -174,41 +174,18 @@ pub fn ensure_vanilla(game_dir: &Path, log: &mut dyn FnMut(String)) -> Result<Re
     })
 }
 
-pub fn ensure_forge(game_dir: &Path, java: &Path, log: &mut dyn FnMut(String)) -> Result<ResolvedVersion> {
-    let forge_json_path = game_dir
-        .join("versions")
-        .join(FORGE_ID)
-        .join(format!("{FORGE_ID}.json"));
-    let forge_jar_path = game_dir
-        .join("versions")
-        .join(FORGE_ID)
-        .join(format!("{FORGE_ID}.jar"));
-    if !forge_json_path.is_file() {
+pub fn ensure_forge(game_dir: &Path, log: &mut dyn FnMut(String)) -> Result<ResolvedVersion> {
+    let forge_dir = game_dir.join("versions").join(FORGE_ID);
+    let forge_json_path = forge_dir.join(format!("{FORGE_ID}.json"));
+    let forge_jar_path = forge_dir.join(format!("{FORGE_ID}.jar"));
+    if !forge_json_path.is_file() || !forge_jar_path.is_file() {
         let installer = game_dir.join("forge-installer.jar");
         if !installer.is_file() {
-            log(format!("Downloading Forge {FORGE_VERSION} installer…"));
+            log(format!("Downloading Forge {FORGE_ID} installer…"));
             download_file(FORGE_INSTALLER_URL, &installer, "")?;
         }
-        log("Installing Forge (this can take a minute)…".to_string());
-        let status = Command::new(java)
-            .arg("-jar")
-            .arg(&installer)
-            .arg("--installClient")
-            .arg(game_dir)
-            .current_dir(game_dir)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .status()
-            .map_err(|e| format!("run forge installer: {e}"))?;
-        if !status.success() {
-            return Err(format!("Forge installer exited with {status}"));
-        }
-        if !forge_json_path.is_file() {
-            return Err(format!(
-                "Forge installer did not produce {} (check the log above)",
-                forge_json_path.display()
-            ));
-        }
+        log("Installing Forge from the official installer…".to_string());
+        install_forge_from_installer(&installer, &forge_dir)?;
     }
     let text = std::fs::read_to_string(&forge_json_path)
         .map_err(|e| format!("read {}: {e}", forge_json_path.display()))?;
@@ -237,6 +214,50 @@ pub fn ensure_forge(game_dir: &Path, java: &Path, log: &mut dyn FnMut(String)) -
         asset_index_id: vanilla.asset_index_id.clone(),
         asset_index_url: vanilla.asset_index_url.clone(),
     })
+}
+
+/// Extract `install_profile.json`'s `versionInfo` (the Forge version json) and
+/// the embedded universal jar from the installer, mirroring what its GUI
+/// client install writes into `versions/<id>/`.
+fn install_forge_from_installer(installer: &Path, forge_dir: &Path) -> Result<()> {
+    use std::io::Write;
+    std::fs::create_dir_all(forge_dir)
+        .map_err(|e| format!("mkdir {}: {e}", forge_dir.display()))?;
+    let file = std::fs::File::open(installer)
+        .map_err(|e| format!("open {}: {e}", installer.display()))?;
+    let mut zip = zip::ZipArchive::new(file)
+        .map_err(|e| format!("open installer {}: {e}", installer.display()))?;
+
+    let mut profile_text = String::new();
+    zip.by_name("install_profile.json")
+        .map_err(|e| format!("installer has no install_profile.json: {e}"))?
+        .read_to_string(&mut profile_text)
+        .map_err(|e| format!("read install_profile.json: {e}"))?;
+    let profile: Value =
+        serde_json::from_str(&profile_text).map_err(|e| format!("parse install_profile.json: {e}"))?;
+    let version_info = profile
+        .get("versionInfo")
+        .ok_or("install_profile.json has no versionInfo")?;
+    let universal_name = profile
+        .pointer("/install/filePath")
+        .and_then(|v| v.as_str())
+        .unwrap_or("forge-1.8.9-11.15.1.2318-1.8.9-universal.jar");
+
+    let json_path = forge_dir.join(format!("{FORGE_ID}.json"));
+    std::fs::write(
+        &json_path,
+        serde_json::to_string_pretty(version_info).map_err(|e| format!("serialize forge json: {e}"))?,
+    )
+    .map_err(|e| format!("write {}: {e}", json_path.display()))?;
+
+    let jar_path = forge_dir.join(format!("{FORGE_ID}.jar"));
+    let mut entry = zip
+        .by_name(universal_name)
+        .map_err(|e| format!("installer has no {universal_name}: {e}"))?;
+    let mut out = std::fs::File::create(&jar_path)
+        .map_err(|e| format!("create {}: {e}", jar_path.display()))?;
+    std::io::copy(&mut entry, &mut out).map_err(|e| format!("extract {universal_name}: {e}"))?;
+    Ok(())
 }
 
 pub fn ensure_libraries(game_dir: &Path, libs: &[Library], log: &mut dyn FnMut(String)) -> Result<Vec<PathBuf>> {

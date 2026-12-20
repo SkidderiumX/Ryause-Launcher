@@ -246,7 +246,7 @@ fn run_launch(
     }
 
     let _ = tx.send(AppEvent::Progress(Some(0.1)));
-    let resolved = mc::ensure_forge(&game_dir, &java, &mut log)?;
+    let resolved = mc::ensure_forge(&game_dir, &mut log)?;
     let _ = tx.send(AppEvent::Progress(Some(0.3)));
     let classpath = mc::ensure_libraries(&game_dir, &resolved.libraries, &mut log)?;
     let _ = tx.send(AppEvent::Progress(Some(0.6)));

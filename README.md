@@ -62,9 +62,10 @@ On Linux/macOS the config dir is `~/.config/ryause-launcher/`.
 
 - **“No Java 8 found”** — install a JDK/JRE 8 (the launcher rejects newer JVMs
   for 1.8.9) or set its `java.exe` path in Settings.
-- **Forge installer errors** — the first launch downloads and runs the official
-  Forge installer; its output lands in the Logs tab. Delete
-  `minecraft\versions\1.8.9-forge1.8.9-11.15.1.2318` and retry.
+- **Forge install errors** — the first launch downloads the official Forge
+  installer and extracts its version json + universal jar into
+  `minecraft\versions\1.8.9-forge1.8.9-11.15.1.2318-1.8.9` (the 1.8.9 installer
+  has no headless client-install mode). Delete that folder and retry.
 - **Login says redirect URI mismatch** — the Azure app's redirect URI must be
   exactly `http://127.0.0.1:32145/callback` under “Mobile and desktop”.
 - **XSTS error 2148916233** — the Microsoft account has no Xbox profile yet;
