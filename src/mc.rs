@@ -228,11 +228,11 @@ pub fn ensure_forge(game_dir: &Path, log: &mut dyn FnMut(String)) -> Result<Reso
             .and_then(|v| v.as_str())
             .unwrap_or(&vanilla.minecraft_arguments)
             .to_string(),
-        client_jar: if forge_jar_path.is_file() {
-            forge_jar_path
-        } else {
-            vanilla.client_jar.clone()
-        },
+        // The Forge version inherits the vanilla jar ("jar": "1.8.9"): the
+        // vanilla client must be on the classpath (FML's deobfuscator reads
+        // net.minecraft classes from it); the Forge universal jar comes in
+        // through the libraries list instead.
+        client_jar: vanilla.client_jar.clone(),
         libraries,
         asset_index_id: vanilla.asset_index_id.clone(),
         asset_index_url: vanilla.asset_index_url.clone(),
