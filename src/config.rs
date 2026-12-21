@@ -21,6 +21,11 @@ pub const DEFAULT_BETA_MANIFEST: &str =
     "https://raw.githubusercontent.com/SkidderiumX/Ryause-Versions/main/beta.json";
 pub const FORGE_VERSION: &str = "1.8.9-11.15.1.2318";
 pub const MC_VERSION: &str = "1.8.9";
+/// OptiFine is bundled by default: downloaded from the BMCLAPI mirror
+/// (the same source HMCL uses) and SHA-256 verified.
+pub const DEFAULT_OPTIFINE_URL: &str = "https://bmclapi2.bangbang93.com/optifine/1.8.9/HD_U/I7";
+pub const OPTIFINE_SHA256: &str = "778f1aa163c4d1e3f1a5a45436da7801b54ee30f3bc2345c1f0ac5c06b6b4d62";
+pub const OPTIFINE_JAR_NAME: &str = "OptiFine-1.8.9.jar";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -72,7 +77,7 @@ impl Default for Config {
             java_path: String::new(),
             game_dir: config_dir().join("minecraft").to_string_lossy().to_string(),
             optifine_enabled: true,
-            optifine_url: String::new(),
+            optifine_url: DEFAULT_OPTIFINE_URL.to_string(),
             custom_mods: Vec::new(),
             microsoft_client_id: String::new(),
             selected_account: 0,

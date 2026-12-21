@@ -463,10 +463,10 @@ impl LauncherApp {
         });
         ui.group(|ui| {
             ui.label(egui::RichText::new("Mods").strong());
-            ui.checkbox(&mut self.config.optifine_enabled, "Enable OptiFine (1.8.9)");
+            ui.label("OptiFine 1.8.9 HD U I7 is bundled by default (downloaded from the mirror below, SHA-256 verified). Override only if you need a different build:");
             ui.horizontal(|ui| {
-                ui.label("OptiFine download URL (optional):");
-                ui.add(egui::TextEdit::singleline(&mut self.config.optifine_url).hint_text("direct .jar link; empty = use a jar already in mods/").desired_width(420.0));
+                ui.label("OptiFine download URL:");
+                ui.add(egui::TextEdit::singleline(&mut self.config.optifine_url).hint_text("direct .jar link").desired_width(420.0));
             });
             ui.label("Custom mod jars (copied into mods/ on launch):");
             let mut remove: Option<usize> = None;

@@ -73,17 +73,21 @@ pub fn sync_mods(
         log(format!("Client jar installed to {}", dest.display()));
     }
 
-    if config.optifine_enabled {
-        let existing = find_optifine(&mods_dir);
-        if existing.is_none() && !config.optifine_url.trim().is_empty() {
-            let dest = mods_dir.join("OptiFine-1.8.9.jar");
-            log("Downloading OptiFine…".to_string());
-            match download_file(config.optifine_url.trim(), &dest, "") {
-                Ok(_) => log("OptiFine downloaded.".to_string()),
-                Err(e) => log(format!("[WARN] OptiFine download failed ({e}); continuing without it.")),
-            }
-        } else if existing.is_none() {
-            log("[WARN] OptiFine is enabled but no OptiFine jar was found in mods/ and no download URL is set in Settings.".to_string());
+    // OptiFine is bundled by default (not optional): download it unless a jar
+    // already sits in mods/. The default BMCLAPI mirror URL is SHA-256 verified;
+    // a custom URL from Settings is downloaded unverified.
+    if find_optifine(&mods_dir).is_none() {
+        let configured = config.optifine_url.trim();
+        let (url, expected) = if configured.is_empty() || configured == crate::config::DEFAULT_OPTIFINE_URL {
+            (crate::config::DEFAULT_OPTIFINE_URL, crate::config::OPTIFINE_SHA256)
+        } else {
+            (configured, "")
+        };
+        let dest = mods_dir.join(crate::config::OPTIFINE_JAR_NAME);
+        log("Downloading OptiFine 1.8.9 HD U I7 (bundled default)…".to_string());
+        match download_file(url, &dest, expected) {
+            Ok(_) => log("OptiFine installed.".to_string()),
+            Err(e) => log(format!("[WARN] OptiFine download failed ({e}); continuing without it.")),
         }
     }
 
