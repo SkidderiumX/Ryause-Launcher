@@ -44,13 +44,15 @@ fn os_name() -> &'static str {
     }
 }
 
-/// Very small subset of Mojang's library rules: last matching rule wins,
-/// os.name compared against this platform, features ignored (treated as matching).
+/// Very small subset of Mojang's library rules: when rules are present the
+/// library starts disallowed and the last matching rule wins (so an
+/// "allow osx only" library stays out on Windows). os.name is compared
+/// against this platform; features are ignored (treated as matching).
 fn rules_allow(rules: Option<&Value>) -> bool {
     let Some(rules) = rules.and_then(|v| v.as_array()) else {
         return true;
     };
-    let mut allow = true;
+    let mut allow = false;
     for rule in rules {
         let want = rule.get("action").and_then(|v| v.as_str()) == Some("allow");
         let matches = match rule.get("os") {
@@ -88,11 +90,13 @@ fn parse_libraries(json: &Value) -> Vec<Library> {
                 entry.natives_url = nat.get("url").and_then(|v| v.as_str()).map(str::to_string);
             }
         }
-        // Libraries without downloads (Forge's own entries) get a maven path.
+        // Libraries without downloads at all (Forge's own entries) get a maven path.
+        // Entries that have downloads but no artifact are classifier-only (natives)
+        // and must not get an invented artifact path.
         // The forge artifact itself only exists as -universal.jar on the Forge maven,
         // net.minecraft artifacts live on libraries.minecraft.net, everything else
         // tries the entry's own url base first, then the Forge maven.
-        if entry.artifact_path.is_none() {
+        if entry.artifact_path.is_none() && downloads.is_none() {
             if let Some(name) = lib.get("name").and_then(|v| v.as_str()) {
                 let parts: Vec<&str> = name.split(':').collect();
                 if parts.len() >= 3 {
@@ -414,5 +418,33 @@ pub fn ensure_assets(game_dir: &Path, index_id: &str, index_url: &str, log: &mut
         }
     }
     Ok(assets_dir)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn osx_only_library_is_excluded_elsewhere() {
+        // Vanilla 1.8.9's osx-only lwjgl 2.9.2 entries: allow-osx only.
+        let rules = json!([{ "action": "allow", "os": { "name": "osx" } }]);
+        assert_eq!(rules_allow(Some(&rules)), os_name() == "osx");
+    }
+
+    #[test]
+    fn allow_except_osx_library() {
+        let rules = json!([
+            { "action": "allow" },
+            { "action": "disallow", "os": { "name": "osx" } }
+        ]);
+        assert_eq!(rules_allow(Some(&rules)), os_name() != "osx");
+    }
+
+    #[test]
+    fn no_rules_means_included() {
+        assert!(rules_allow(None));
+        assert!(!rules_allow(Some(&json!([]))));
+    }
 }
 
