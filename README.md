@@ -12,8 +12,8 @@ Rust launcher for the Ryause Minecraft 1.8.9 Forge client.
   official installer, then launches from the generated Forge version.
 - **OptiFine** — bundled by default (not optional): OptiFine 1.8.9 HD U I7 is
   downloaded from the BMCLAPI mirror (the source HMCL uses), SHA-256 verified,
-  and installed into \mods/\ on launch. The URL can be overridden in Settings,
-  and a jar already in \mods/\ is kept as-is.
+  and installed into `mods/` on launch. The URL can be overridden in Settings,
+  and a jar already in `mods/` is kept as-is.
 - **Custom mods** — add your own `.jar`s in Settings; they are copied into
   `mods/` on launch.
 - **Live game log** — stdout/stderr stream into the Logs tab with text search
