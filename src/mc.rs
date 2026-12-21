@@ -89,20 +89,39 @@ fn parse_libraries(json: &Value) -> Vec<Library> {
             }
         }
         // Libraries without downloads (Forge's own entries) get a maven path.
+        // The forge artifact itself only exists as -universal.jar on the Forge maven,
+        // net.minecraft artifacts live on libraries.minecraft.net, everything else
+        // tries the entry's own url base first, then the Forge maven.
         if entry.artifact_path.is_none() {
             if let Some(name) = lib.get("name").and_then(|v| v.as_str()) {
                 let parts: Vec<&str> = name.split(':').collect();
                 if parts.len() >= 3 {
+                    let classifier = if parts[0] == "net.minecraftforge" && parts[1] == "forge" {
+                        "-universal"
+                    } else {
+                        ""
+                    };
                     let path = format!(
-                        "{}/{}/{}/{}-{}.jar",
+                        "{}/{}/{}/{}-{}{}.jar",
                         parts[0].replace('.', "/"),
                         parts[1],
                         parts[2],
                         parts[1],
-                        parts[2]
+                        parts[2],
+                        classifier
                     );
-                    entry.artifact_url =
-                        Some(format!("https://files.minecraftforge.net/maven/{path}"));
+                    let base = lib
+                        .get("url")
+                        .and_then(|v| v.as_str())
+                        .map(|u| u.trim_end_matches('/').to_string())
+                        .unwrap_or_else(|| {
+                            if parts[0] == "net.minecraft" {
+                                "https://libraries.minecraft.net".to_string()
+                            } else {
+                                "https://maven.minecraftforge.net".to_string()
+                            }
+                        });
+                    entry.artifact_url = Some(format!("{base}/{path}"));
                     entry.artifact_path = Some(path);
                 }
             }
@@ -270,7 +289,7 @@ pub fn ensure_libraries(game_dir: &Path, libs: &[Library], log: &mut dyn FnMut(S
         if let (Some(rel), Some(url)) = (&lib.artifact_path, &lib.artifact_url) {
             let dest = libraries_dir.join(rel);
             if !dest.is_file() {
-                download_file(url, &dest, "")?;
+                download_with_fallbacks(url, rel, &dest)?;
                 downloaded += 1;
                 if downloaded % 20 == 0 {
                     log(format!("Downloading libraries… ({downloaded} so far)"));
@@ -281,12 +300,38 @@ pub fn ensure_libraries(game_dir: &Path, libs: &[Library], log: &mut dyn FnMut(S
         if let (Some(rel), Some(url)) = (&lib.natives_path, &lib.natives_url) {
             let jar = libraries_dir.join(rel);
             if !jar.is_file() {
-                download_file(url, &jar, "")?;
+                download_with_fallbacks(url, rel, &jar)?;
             }
             extract_natives(&jar, &natives_dir);
         }
     }
     Ok(classpath)
+}
+
+/// Try the library's own URL first, then the well-known maven mirrors.
+/// Forge's maven 301-redirects on some paths and 404s on others
+/// (e.g. the plain forge jar, which only exists as -universal).
+fn download_with_fallbacks(primary_url: &str, rel_path: &str, dest: &Path) -> Result<()> {
+    let mut candidates = vec![primary_url.to_string()];
+    for base in [
+        "https://maven.minecraftforge.net",
+        "https://files.minecraftforge.net/maven",
+        "https://libraries.minecraft.net",
+        "https://repo1.maven.org/maven2",
+    ] {
+        let url = format!("{base}/{rel_path}");
+        if !candidates.contains(&url) {
+            candidates.push(url);
+        }
+    }
+    let mut last_err = String::new();
+    for url in &candidates {
+        match download_file(url, dest, "") {
+            Ok(_) => return Ok(()),
+            Err(e) => last_err = e,
+        }
+    }
+    Err(format!("could not download {rel_path} from any mirror (last: {last_err})"))
 }
 
 fn extract_natives(jar: &Path, natives_dir: &Path) {
